@@ -38,7 +38,7 @@ Clone the repaired source and pin the revision before generation:
 
 ```bash
 git clone https://github.com/Yuxi-Cheng/LLMs-Planning.git /path/to/prepared-upstream
-git -C /path/to/prepared-upstream checkout 835bccf
+git -C /path/to/prepared-upstream checkout 835bccf6e238c97627926d9a3b910c89a4cf3edf
 ```
 
 From `src/planbench/`:
@@ -55,7 +55,7 @@ Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--o
 
 No formal parity results are available yet. An initial 11-category paired sanity run completed: original 9/11 and Harbor 8/11 tasks passed all applicable metrics. The original side saved 10/11 answer files; two Harbor trials returned only a chat answer without a tool call. These diagnostic results are not formal parity. A separate paired follow-up adds the same final file-output reminder on both sides and captures Harbor answers for independent regrading. The requested experiment is Codex CLI 0.118.0 with `gpt-6-luna`, low reasoning effort, web search disabled, and 1,800-second task timeouts. Both sides will use the same repaired upstream source and file-output instruction. Planned scope: 1,563 tasks, three runs per side, following paired sanity checks and one complete paired run.
 
-Model/provider configuration and the actual Harbor revision will be recorded with the completed results. No maintainer approval of this configuration is claimed here.
+Sanity runs use Harbor 0.27.0 and Codex CLI 0.118.0; runtime image hashes and upstream revision are recorded locally with each experiment. Model/provider configuration and final runtime pins will accompany the completed results. No maintainer approval of this configuration is claimed here.
 
 ## Notes & Caveats
 
