@@ -82,7 +82,7 @@ The checked-in source needs documented repairs before full-task adaptation:
 
 All repairs must be shared by the original and Harbor sides. Local patch manifests and before/after hashes exist; the repaired source is published on the [Yuxi-Cheng parity branch](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity). The original prompt set contains duplicate prompts across configuration variants; variants are retained rather than silently deduplicated. Valid zero-action plans are retained; a missing answer file always receives zero. As in the upstream parser, existing text that extracts no actions can pass a task whose goals already hold; this is recorded rather than overridden.
 
-Current checks establish plan validity for 12,499 planning references, matching optimal costs for all 1,692 optimality tasks, state-reference round trips for 1,485 tasks, and verification-reference scoring for 1,584 tasks. The 53 domain/task representatives also passed Harbor oracle with zero exceptions. These checks are not a substitute for the pending full Harbor oracle run.
+Current checks establish plan validity for 12,499 planning references, matching optimal costs for all 1,692 optimality tasks, state-reference round trips for 1,485 tasks, and verification-reference scoring for 1,584 tasks. All 15,568 generated oracle/verifier script pairs passed in an isolated audit container, with unique task coverage and no failures. The 53 domain/task representatives also passed Harbor oracle with zero exceptions. The script audit is separate from the pending full Harbor oracle run and does not replace it.
 
 ## Installation / Prerequisites
 
