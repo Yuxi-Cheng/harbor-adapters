@@ -46,7 +46,7 @@ Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--o
 
 ## Comparison with Original Benchmark (Parity)
 
-No formal parity results are available yet. A preliminary 11-category paired sanity run is underway; it has already exposed an occasional missing answer file, so these pilot scores are not formal parity results. The requested experiment is Codex CLI 0.118.0 with `gpt-6-luna`, low reasoning effort, web search disabled, and 1,800-second task timeouts. Both sides will use the same repaired upstream source and file-output instruction. Planned scope: 1,563 tasks, three runs per side, following paired sanity checks and one complete paired run.
+No formal parity results are available yet. An initial 11-category paired sanity run completed: original 9/11 and Harbor 8/11 tasks passed all applicable metrics. The original side saved 10/11 answer files; two Harbor trials returned only a chat answer without a tool call. These diagnostic results are not formal parity. A separate paired follow-up adds the same final file-output reminder on both sides and captures Harbor answers for independent regrading. The requested experiment is Codex CLI 0.118.0 with `gpt-6-luna`, low reasoning effort, web search disabled, and 1,800-second task timeouts. Both sides will use the same repaired upstream source and file-output instruction. Planned scope: 1,563 tasks, three runs per side, following paired sanity checks and one complete paired run.
 
 Model/provider configuration and the actual Harbor revision will be recorded with the completed results. No maintainer approval of this configuration is claimed here.
 
