@@ -46,7 +46,7 @@ Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--o
 
 ## Comparison with Original Benchmark (Parity)
 
-No formal parity results are available yet. The requested experiment is Codex CLI 0.118.0 with `gpt-6-luna`, low reasoning effort, web search disabled, and 1,800-second task timeouts. Both sides will use the same repaired upstream source and file-output instruction. Planned scope: 1,563 tasks, three runs per side, following paired sanity checks and one complete paired run.
+No formal parity results are available yet. A preliminary 11-category paired sanity run is underway; it has already exposed an occasional missing answer file, so these pilot scores are not formal parity results. The requested experiment is Codex CLI 0.118.0 with `gpt-6-luna`, low reasoning effort, web search disabled, and 1,800-second task timeouts. Both sides will use the same repaired upstream source and file-output instruction. Planned scope: 1,563 tasks, three runs per side, following paired sanity checks and one complete paired run.
 
 Model/provider configuration and the actual Harbor revision will be recorded with the completed results. No maintainer approval of this configuration is claimed here.
 
@@ -62,7 +62,7 @@ The checked-in source needs documented repairs before full-task adaptation:
 
 All repairs must be shared by the original and Harbor sides. Local patch manifests and before/after hashes exist; the repaired source is published on the [Yuxi-Cheng parity branch](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity). The original prompt set contains duplicate prompts across configuration variants; variants are retained rather than silently deduplicated. Valid zero-action plans are retained; a missing answer file always receives zero. As in the upstream parser, existing text that extracts no actions can pass a task whose goals already hold; this is recorded rather than overridden.
 
-Current checks establish plan validity for 12,499 planning references, matching optimal costs for all 1,692 optimality tasks, state-reference round trips for 1,485 tasks, and verification-reference scoring for 1,584 tasks. These checks are not a substitute for the pending full Harbor oracle run.
+Current checks establish plan validity for 12,499 planning references, matching optimal costs for all 1,692 optimality tasks, state-reference round trips for 1,485 tasks, and verification-reference scoring for 1,584 tasks. The 53 domain/task representatives also passed Harbor oracle with zero exceptions. These checks are not a substitute for the pending full Harbor oracle run.
 
 ## Installation / Prerequisites
 
