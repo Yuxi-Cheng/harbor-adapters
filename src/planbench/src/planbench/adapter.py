@@ -9,6 +9,8 @@ from .oracle import render_answer
 
 OUTPUT_INSTRUCTION = 'Save your final answer in /app/answer.txt. The verifier reads this file.\n\n'
 
+OUTPUT_REMINDER = '\n\nSave the final answer to /app/answer.txt using the terminal before finishing. A chat response alone is not submitted; the verifier reads /app/answer.txt.\n'
+
 
 class PlanBenchAdapter:
     def __init__(self, output_dir: Path, limit: int | None = None,
@@ -59,7 +61,7 @@ class PlanBenchAdapter:
             for key, value in dict(task_id=task.task_id, domain=task.domain, category=task.category).items():
                 config = config.replace('{'+key+'}', value)
             (destination / 'task.toml').write_text(config)
-            (destination / 'instruction.md').write_text(OUTPUT_INSTRUCTION + task.prompt)
+            (destination / 'instruction.md').write_text(OUTPUT_INSTRUCTION + task.prompt + OUTPUT_REMINDER)
             (destination / 'solution/answer.txt').write_text(answer)
             tests = destination / 'tests'
             (tests / 'task.json').write_text(json.dumps(metadata, indent=2)+'\n')
