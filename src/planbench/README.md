@@ -34,6 +34,13 @@ The reference `run_planbench.yaml` defaults to oracle with four concurrent trial
 
 ## Usage: Create Task Directories
 
+Clone the repaired source and pin the revision before generation:
+
+```bash
+git clone https://github.com/Yuxi-Cheng/LLMs-Planning.git /path/to/prepared-upstream
+git -C /path/to/prepared-upstream checkout 835bccf
+```
+
 From `src/planbench/`:
 
 ```bash
