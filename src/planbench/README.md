@@ -57,7 +57,7 @@ No formal parity results are available yet. An initial 11-category paired sanity
 
 Sanity runs use Harbor 0.27.0 and Codex CLI 0.118.0; runtime image hashes and upstream revision are recorded locally with each experiment. Model/provider configuration and final runtime pins will accompany the completed results. No maintainer approval of this configuration is claimed here.
 
-Original-side input preparation and a single paired run can be reproduced using the pinned fork above. Supply API credentials through the environment. Set `MATCHED_AGENT_IMAGE` to the recorded image digest used on both sides; the published experiment evidence will include its build recipe and digest.
+Original-side input preparation and a single original-side run can be reproduced using the pinned fork above. Supply API credentials through the environment. Set `MATCHED_AGENT_IMAGE` to the recorded image digest used on both sides; the published experiment evidence will include its build recipe and digest.
 
 ```bash
 cd /path/to/prepared-upstream
