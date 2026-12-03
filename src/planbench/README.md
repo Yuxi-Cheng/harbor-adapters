@@ -38,7 +38,7 @@ Clone the repaired source and pin the revision before generation:
 
 ```bash
 git clone https://github.com/Yuxi-Cheng/LLMs-Planning.git /path/to/prepared-upstream
-git -C /path/to/prepared-upstream checkout 835bccf6e238c97627926d9a3b910c89a4cf3edf
+git -C /path/to/prepared-upstream checkout 71dc1e42687802c1dd1d76f02a6d12e76b47c6ac
 ```
 
 From `src/planbench/`:
