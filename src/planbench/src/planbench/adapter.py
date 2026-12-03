@@ -1,4 +1,5 @@
 """Generate isolated Harbor tasks from a prepared PlanBench source checkout."""
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -19,7 +20,7 @@ class PlanBenchAdapter:
         self.task_ids = task_ids
         self.source_dir = source_dir
         self.split = split
-        self.optimal_costs = optimal_costs
+        self.optimal_costs = optimal_costs or Path(__file__).with_name("optimal_costs.json")
 
     def run(self) -> None:
         tasks = load_tasks(self.source_dir, self.split)
@@ -35,7 +36,7 @@ class PlanBenchAdapter:
             tasks = tasks[:self.limit]
         costs = {}
         if self.optimal_costs:
-            costs = {(r['domain'], r['instance_id']): r['optimal_cost']
+            costs = {(r['domain'], r['instance_id']): r
                      for r in json.loads(self.optimal_costs.read_text())['records']}
         template = Path(__file__).parent / 'task-template'
         upstream = self.source_dir / 'plan-bench'
@@ -46,7 +47,11 @@ class PlanBenchAdapter:
             answer = render_answer(task.category, task.instance, task.config)
             metadata = dict(category=task.category, instance=task.instance, config=task.config)
             if 'optimality' in task.category:
-                metadata['optimal_cost'] = costs[(task.domain, task.instance['instance_id'])]
+                cost = costs[(task.domain, task.instance['instance_id'])]
+                fingerprint = hashlib.sha256(task.domain_path.read_bytes() + b'\0' + task.problem_path.read_bytes()).hexdigest()
+                if fingerprint != cost['key']:
+                    raise ValueError(f'Optimal-cost input mismatch: {task.task_id}')
+                metadata['optimal_cost'] = cost['optimal_cost']
             if destination.exists():
                 shutil.rmtree(destination)
             shutil.copytree(template, destination)

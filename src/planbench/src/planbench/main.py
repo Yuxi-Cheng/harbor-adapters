@@ -44,7 +44,7 @@ def main() -> None:
                         help='Pinned LLMs-Planning checkout containing plan-bench/')
     parser.add_argument('--split', choices=('full', 'parity'), default='full',
                         help='All source tasks or the deterministic stratified 10%% cohort')
-    parser.add_argument('--optimal-costs', type=Path, help='Verified optimal planner cost summary JSON')
+    parser.add_argument('--optimal-costs', type=Path, help='Override the bundled verified optimal planner costs')
     args = parser.parse_args()
 
     adapter = PlanBenchAdapter(

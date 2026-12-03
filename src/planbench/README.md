@@ -39,11 +39,10 @@ From `src/planbench/`:
 ```bash
 uv sync
 uv run planbench --source-dir /path/to/prepared-upstream \
-  --optimal-costs /path/to/optimal-costs/summary.json \
   --output-dir /path/to/tasks
 ```
 
-Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--overwrite` support task-level development. Source preparation and optimal-cost generation must be completed first; the [upstream fork](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity) documents original-side preparation and scoring.
+Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--overwrite` support task-level development. Use the repaired upstream checkout; verified optimal costs are bundled and checked against the input PDDL hashes. For changed PDDL, regenerate costs and pass `--optimal-costs`. the [upstream fork](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity) documents original-side preparation and scoring.
 
 ## Comparison with Original Benchmark (Parity)
 
