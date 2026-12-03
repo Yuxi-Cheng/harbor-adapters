@@ -1,0 +1,93 @@
+# PlanBench → Harbor Adapter
+
+## Overview
+
+This adapter targets all 15,568 checked-in prompt records in the original PlanBench `plan-bench/` directory. It covers planning, optimality, verification, reuse, generalization, replanning, execution, and three goal-reformulation tasks. It is separate from Blocksworld Hard.
+
+Status: implementation and oracle validation in progress. Formal parity has not started; this adapter is not yet published in the registry.
+
+## What is PlanBench?
+
+[PlanBench](https://github.com/karthikv792/LLMs-Planning) evaluates planning and reasoning about state changes. Domains include Blocksworld, Logistics, Depots, and obfuscated variants. This adapter uses the original multi-task benchmark, not the separate static planning leaderboard datasets.
+
+## Adapter Features
+
+- All 53 checked-in domain/task prompt files, retaining the source configuration variants and stable instance IDs.
+- Original natural-language prompts with one explicit file-output instruction, to be applied identically on the original parity side.
+- VAL plan validation; exact state comparison for execution; three original verification metrics.
+- Independently recomputed optimal costs using Fast Downward A* with LM-cut.
+- A deterministic stratified parity subset: rank IDs within each domain/task file by SHA-256 of `planbench-parity-42:{domain}:{file_stem}:{instance_id}`, retaining `ceil(N/10)`. This selects 1,563 tasks.
+
+## Generated Task Structure
+
+Each task includes `task.toml`, `instruction.md`, `environment/Dockerfile`, `solution/solve.sh`, and `tests/test.sh`. Reference answers, PDDL, configuration and scorer data are in the solution/verifier directories, not the agent image. The agent saves its answer to `/app/answer.txt`.
+
+## Run Evaluation / Harness
+
+Registry execution will be documented after publication. Before publication, use local generated tasks:
+
+```bash
+harbor run -p /path/to/tasks -a oracle
+```
+
+The reference `run_planbench.yaml` defaults to oracle with four concurrent trials.
+
+## Usage: Create Task Directories
+
+From `src/planbench/`:
+
+```bash
+uv sync
+uv run planbench --source-dir /path/to/prepared-upstream \
+  --optimal-costs /path/to/optimal-costs/summary.json \
+  --output-dir /path/to/tasks
+```
+
+Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--overwrite` support task-level development. Source preparation and optimal-cost generation must be completed first; the [upstream fork](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity) documents original-side preparation and scoring.
+
+## Comparison with Original Benchmark (Parity)
+
+No formal parity results are available yet. The requested experiment is Codex CLI 0.118.0 with `gpt-6-luna`, low reasoning effort, web search disabled, and 1,800-second task timeouts. Both sides will use the same repaired upstream source and file-output instruction. Planned scope: 1,563 tasks, three runs per side, following paired sanity checks and one complete paired run.
+
+Model/provider configuration and the actual Harbor revision will be recorded with the completed results. No maintainer approval of this configuration is claimed here.
+
+## Notes & Caveats
+
+The checked-in source needs documented repairs before full-task adaptation:
+
+- 49 valid-plan verification references are null; each associated plan was independently checked with VAL before restoring the valid-plan message.
+- Mystery state parsing drops a binary relation's second object and appends an underscore to zero-argument predicates.
+- Logistics state parsing does not invert readable object names or represent all reference facts. The repair retains exact full-state comparison and renders the previously blank type predicates explicitly.
+- Obfuscated plan parsing indexes a dictionary view and looks up a literal `action` key.
+- Twelve Logistics generalization prompt/reference records disagree with their checked-in PDDL. They are regenerated from that PDDL using upstream templates and example IDs, correcting numeric-object formatting that truncates multi-digit identifiers.
+
+All repairs must be shared by the original and Harbor sides. Local patch manifests and before/after hashes exist; the repaired source is published on the [Yuxi-Cheng parity branch](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity). The original prompt set contains duplicate prompts across configuration variants; variants are retained rather than silently deduplicated. Valid zero-action plans are retained; a missing answer file always receives zero. As in the upstream parser, existing text that extracts no actions can pass a task whose goals already hold; this is recorded rather than overridden.
+
+Current checks establish plan validity for 12,499 planning references, matching optimal costs for all 1,692 optimality tasks, state-reference round trips for 1,485 tasks, and verification-reference scoring for 1,584 tasks. These checks are not a substitute for the pending full Harbor oracle run.
+
+## Installation / Prerequisites
+
+Python 3.13+, uv, Docker, and the external Harbor CLI are required. Each adapter is an independent uv project. The task image builds VAL and installs Tarski 0.8.2 and NumPy 1.26.4. Preparing optimal costs also requires Fast Downward, pinned to `1eef26b2cbf599a1894606aa898d9d49e1034cb9`.
+
+## Troubleshooting
+
+A null-reference error means the input checkout has not received the documented reference repairs. An absent optimal-cost entry means the verified cost summary does not cover the selected task. Do not replace either with a guessed answer or zero cost. Inspect `/logs/verifier/val.txt` for plan validation failures.
+
+## Citation
+
+Karthik Valmeekam, Matthew Marquez, Alberto Olmo, Sarath Sreedharan, and Subbarao Kambhampati. *PlanBench: An Extensible Benchmark for Evaluating Large Language Models on Planning and Reasoning about Change.* NeurIPS 2023, volume 36, pages 38975–38987.
+
+```bibtex
+@article{valmeekam2023planbench,
+  title={PlanBench: An Extensible Benchmark for Evaluating Large Language Models on Planning and Reasoning about Change},
+  author={Valmeekam, Karthik and Marquez, Matthew and Olmo, Alberto and Sreedharan, Sarath and Kambhampati, Subbarao},
+  journal={Advances in Neural Information Processing Systems},
+  volume={36},
+  pages={38975--38987},
+  year={2023}
+}
+```
+
+## Authors & Contributions
+
+Original benchmark: the PlanBench authors listed above. Harbor adaptation: Yuxi Cheng. Upstream bug fixes and regenerated records will be attributed and linked in the final submission.
