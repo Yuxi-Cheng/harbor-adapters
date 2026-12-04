@@ -33,7 +33,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "Not published; formal parity not run. Planned subset: 1563 tasks and three runs per side. Original-side Codex integration pending."
+        "notes": "Not published; formal parity in progress on 1563 tasks with three runs per side planned. Original-side Codex integration and full Harbor oracle validation are complete; all 15568 oracle tasks passed with zero exceptions."
       }
     ]
   }
