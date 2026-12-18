@@ -38,7 +38,7 @@ Clone the repaired source and pin the revision before generation:
 
 ```bash
 git clone https://github.com/Yuxi-Cheng/LLMs-Planning.git /path/to/prepared-upstream
-git -C /path/to/prepared-upstream checkout 71dc1e42687802c1dd1d76f02a6d12e76b47c6ac
+git -C /path/to/prepared-upstream checkout 2fcb0c836cd66e5d006afed0bab9266e334c8851
 ```
 
 From `src/planbench/`:
@@ -71,6 +71,8 @@ python harbor_parity/run_codex.py --inputs /tmp/planbench-inputs.json \
 ```
 
 Generate the Harbor subset with `uv run planbench --source-dir /path/to/prepared-upstream --split parity --output-dir /path/to/parity-tasks`. Use the same pinned image, Codex version, model, provider and timeout in the Harbor run configuration. Original answers are scored separately with the fork's `harbor_parity/score.py`; the fork documents its per-task arguments and optimal-cost inputs. The complete three-round configuration and result collection will accompany formal results.
+
+The formal runs use frozen inputs from revision `71dc1e42687802c1dd1d76f02a6d12e76b47c6ac`. The reproduction revision above distinguishes invalid plans from VAL execution failures. Regrading the first round's 1,255 original-side planning trials with this change reproduced every recorded metric. The other 308 trials use execution or verification metrics.
 
 ## Notes & Caveats
 
