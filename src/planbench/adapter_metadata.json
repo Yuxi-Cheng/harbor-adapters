@@ -20,8 +20,8 @@
       {
         "split": "full",
         "adapted_benchmark_size": 15568,
-        "parity_benchmark_size": 0,
-        "parity_sampling_rate": 0,
+        "parity_benchmark_size": 1562,
+        "parity_sampling_rate": 0.10033401849948613,
         "registry_benchmark_size": 0,
         "added_agents": [
           "None"
@@ -30,10 +30,10 @@
           "None"
         ],
         "parity_unmatching_agents": [
-          "None"
+          "codex@0.118.0+gpt-6-luna"
         ],
         "parity_costs": null,
-        "notes": "Not published; formal parity in progress on 1563 tasks with three runs per side planned. Original-side Codex integration and full Harbor oracle validation are complete; all 15568 oracle tasks passed with zero exceptions."
+        "notes": "Three rounds on a frozen selection of 1,563 tasks. The common paired cohort has 1,562 tasks (1,403 non-verification and 159 verification). All 9,377 scored trials and all attempts are archived. Run ranges overlap for accuracy and binary verification; they are disjoint for verification with type and with explanation. https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/355fbe28708d8fb4d3f1111393744c1f8c6a325f/adapters/planbench/parity/final"
       }
     ]
   }

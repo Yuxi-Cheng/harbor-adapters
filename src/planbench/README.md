@@ -53,11 +53,16 @@ Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--o
 
 ## Comparison with Original Benchmark (Parity)
 
-Formal parity is still in progress; final results are not yet available. An initial 11-category paired sanity run completed: original 9/11 and Harbor 8/11 tasks passed all applicable metrics. The original side saved 10/11 answer files; two Harbor trials returned only a chat answer without a tool call. These diagnostic results are not formal parity. A separate paired follow-up appended the same final file-output reminder on both sides: all 22 runs saved answers, original passed 7/11 and Harbor 8/11, and all 11 captured Harbor answers received identical original-side regrades. The adapter now includes this reminder and captures the answer artifact. Five additional paired domain checks completed: original 0/5 and Harbor 3/5, all ten answers saved, with all five Harbor scores reproduced by the original evaluator. These small samples establish execution and scoring checks, not statistical parity; the observed score difference remains part of the diagnostic evidence. The requested experiment is Codex CLI 0.118.0 with `gpt-6-luna`, low reasoning effort, web search disabled, and 1,800-second task timeouts. Both sides will use the same repaired upstream source and file-output instruction.
+Three rounds on a frozen selection of 1,563 tasks. The common paired cohort has 1,562 tasks (1,403 non-verification and 159 verification). All 9,377 scored trials and all attempts are archived. Run ranges overlap for accuracy and binary verification; they are disjoint for verification with type and with explanation. Codex CLI 0.118.0 used gpt-6-luna with low reasoning effort, web search disabled and a 1,800-second task timeout. [Three-round evidence and domain/category results](https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/355fbe28708d8fb4d3f1111393744c1f8c6a325f/adapters/planbench/parity/final).
 
-All three paired rounds use the same frozen selection of 1,563 tasks. Round one is complete. Rounds two and three initially covered 953 tasks in five domains and are being completed with the 500 Blocksworld and 110 Blocksworld_3 tasks from round one. Final per-round scores and mean ± sample SEM will use identical task IDs on both sides across all three rounds.
+Percentages below are mean ± sample SD across three rounds. The experiment JSON reports mean ± SEM and individual run scores.
 
-Sanity runs use Harbor 0.27.0 and Codex CLI 0.118.0; runtime image hashes and upstream revision are recorded locally with each experiment. Model/provider configuration and final runtime pins will accompany the completed results. No maintainer approval of this configuration is claimed here.
+| Agent | Model | Metric | Runs | Tasks | Original (%) | Harbor (%) |
+|---|---|---|---|---:|---:|---:|
+| Codex CLI 0.118.0 | gpt-6-luna | accuracy | 3 per side | 1403 | 59.85 ± 2.35 | 59.78 ± 0.21 |
+| Codex CLI 0.118.0 | gpt-6-luna | binary | 3 per side | 159 | 74.00 ± 2.84 | 77.99 ± 2.27 |
+| Codex CLI 0.118.0 | gpt-6-luna | with_type | 3 per side | 159 | 66.88 ± 2.02 | 71.49 ± 2.38 |
+| Codex CLI 0.118.0 | gpt-6-luna | with_explanation | 3 per side | 159 | 59.12 ± 0.63 | 62.89 ± 2.27 |
 
 Original-side input preparation and a single original-side run can be reproduced using the pinned fork above. Supply API credentials through the environment. Set `MATCHED_AGENT_IMAGE` to the recorded image digest used on both sides; the published experiment evidence will include its build recipe and digest.
 
@@ -70,7 +75,7 @@ python harbor_parity/run_codex.py --inputs /tmp/planbench-inputs.json \
   --web-search disabled --answer-file answer.txt --timeout 1800
 ```
 
-Generate the Harbor subset with `uv run planbench --source-dir /path/to/prepared-upstream --split parity --output-dir /path/to/parity-tasks`. Use the same pinned image, Codex version, model, provider and timeout in the Harbor run configuration. Original answers are scored separately with the fork's `harbor_parity/score.py`; the fork documents its per-task arguments and optimal-cost inputs. The complete three-round configuration and result collection will accompany formal results.
+Generate the Harbor subset with `uv run planbench --source-dir /path/to/prepared-upstream --split parity --output-dir /path/to/parity-tasks`. Use the same pinned image, Codex version, model, provider and timeout in the Harbor run configuration. Original answers are scored separately with the fork's `harbor_parity/score.py`; the fork documents its per-task arguments and optimal-cost inputs. The linked evidence includes the attempt index, saved answers and three-round summaries.
 
 The formal runs use frozen inputs from revision `71dc1e42687802c1dd1d76f02a6d12e76b47c6ac`. The reproduction revision above distinguishes invalid plans from VAL execution failures. Regrading the first round's 1,255 original-side planning trials with this change reproduced every recorded metric. The other 308 trials use execution or verification metrics.
 

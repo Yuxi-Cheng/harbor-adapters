@@ -1,1 +1,88 @@
-[]
+[
+  {
+    "adapter_name": "planbench",
+    "agent": "codex@0.118.0",
+    "model": "gpt-6-luna",
+    "date": "2026-12-23",
+    "adapted_benchmark_size": 15568,
+    "parity_benchmark_size": 1562,
+    "number_of_runs": 3,
+    "notes": "Three rounds on a frozen selection of 1,563 tasks. The common paired cohort has 1,562 tasks (1,403 non-verification and 159 verification). All 9,377 scored trials and all attempts are archived. Run ranges overlap for accuracy and binary verification; they are disjoint for verification with type and with explanation. https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/355fbe28708d8fb4d3f1111393744c1f8c6a325f/adapters/planbench/parity/final",
+    "original_parity_repo": "https://github.com/Yuxi-Cheng/LLMs-Planning/tree/2fcb0c836cd66e5d006afed0bab9266e334c8851/harbor_parity",
+    "adapter_pr": [
+      "https://github.com/harbor-framework/adapters/pull/173"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/343"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/discussions/1"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "PlanBench",
+        "metric": "accuracy",
+        "original": "0.598479 \u00b1 0.013588",
+        "original_runs": [
+          0.6215253029223093,
+          0.5744832501781896,
+          0.5994297933000713
+        ],
+        "harbor": "0.597767 \u00b1 0.001188",
+        "harbor_runs": [
+          0.5965787598004276,
+          0.5965787598004276,
+          0.6001425516749822
+        ]
+      },
+      {
+        "benchmark_name": "PlanBench",
+        "metric": "binary",
+        "original": "0.740042 \u00b1 0.016374",
+        "original_runs": [
+          0.710691823899371,
+          0.7672955974842768,
+          0.7421383647798742
+        ],
+        "harbor": "0.779874 \u00b1 0.013092",
+        "harbor_runs": [
+          0.8050314465408805,
+          0.7735849056603774,
+          0.7610062893081762
+        ]
+      },
+      {
+        "benchmark_name": "PlanBench",
+        "metric": "with_type",
+        "original": "0.668763 \u00b1 0.011672",
+        "original_runs": [
+          0.660377358490566,
+          0.6540880503144654,
+          0.6918238993710691
+        ],
+        "harbor": "0.714885 \u00b1 0.013747",
+        "harbor_runs": [
+          0.7421383647798742,
+          0.7044025157232704,
+          0.6981132075471698
+        ]
+      },
+      {
+        "benchmark_name": "PlanBench",
+        "metric": "with_explanation",
+        "original": "0.591195 \u00b1 0.003631",
+        "original_runs": [
+          0.5911949685534591,
+          0.5849056603773585,
+          0.5974842767295597
+        ],
+        "harbor": "0.628931 \u00b1 0.013092",
+        "harbor_runs": [
+          0.6540880503144654,
+          0.610062893081761,
+          0.6226415094339622
+        ]
+      }
+    ]
+  }
+]
