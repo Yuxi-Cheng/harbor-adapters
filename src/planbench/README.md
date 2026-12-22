@@ -9,7 +9,7 @@ This adapter converts [PlanBench](https://github.com/karthikv792/LLMs-Planning) 
 - **Adapted size:** 15,568 tasks from 53 domain/task prompt files
 - **Metric:** Accuracy for non-verification tasks and three metrics for plan verification
 
-During parity runs, Codex CLI writes its response to `/app/answer.txt`. Harbor collects the file and runs the benchmark scorer in a separate verifier environment.
+Harbor runs Codex CLI and the verifier in the same task container. Codex writes its response to `/app/answer.txt`, and the verifier scores it after the agent finishes. For formal parity, the original runner and Harbor used the same pinned agent image (`sha256:22cfc6c9fb5236309000d54328a13244f3066fa0922c2de77d03f85f67eb2fdc`), which includes the VAL `validate` binary and the `tarski` Python package.
 
 ## What is PlanBench?
 
