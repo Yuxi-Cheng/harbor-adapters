@@ -2,9 +2,14 @@
 
 ## Overview
 
-This adapter targets all 15,568 checked-in prompt records in the original PlanBench `plan-bench/` directory. It covers planning, optimality, verification, reuse, generalization, replanning, execution, and three goal-reformulation tasks. It is separate from Blocksworld Hard.
+This adapter converts [PlanBench](https://github.com/karthikv792/LLMs-Planning) into Harbor tasks for planning evaluation.
 
-Status: full Harbor oracle validation passed all 15,568 tasks with zero exceptions. Formal parity is in progress; this adapter is not yet published in the registry.
+- **Adapter input:** [Repaired PlanBench checkout](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/2fcb0c836cd66e5d006afed0bab9266e334c8851)
+- **Pinned revision:** `2fcb0c836cd66e5d006afed0bab9266e334c8851`
+- **Adapted size:** 15,568 tasks from 53 domain/task prompt files
+- **Metric:** Accuracy for non-verification tasks and three metrics for plan verification
+
+During parity runs, Codex CLI writes its response to `/app/answer.txt`. Harbor collects the file and runs the benchmark scorer in a separate verifier environment.
 
 ## What is PlanBench?
 
@@ -16,15 +21,32 @@ Status: full Harbor oracle validation passed all 15,568 tasks with zero exceptio
 - Original natural-language prompts with matching file-output instructions before and after the query on both sides.
 - VAL plan validation; exact state comparison for execution; three original verification metrics.
 - Independently recomputed optimal costs using Fast Downward A* with LM-cut.
-- A deterministic stratified parity subset: rank IDs within each domain/task file by SHA-256 of `planbench-parity-42:{domain}:{file_stem}:{instance_id}`, retaining `ceil(N/10)`. This selects 1,563 tasks.
+- A deterministic stratified parity subset: rank IDs within each domain/task file of `planbench-parity-42:{domain}:{file_stem}:{instance_id}`, retaining `ceil(N/10)`. This selects 1,563 tasks.
 
 ## Generated Task Structure
 
-Each task includes `task.toml`, `instruction.md`, `environment/Dockerfile`, `solution/solve.sh`, and `tests/test.sh`. Reference answers, PDDL, configuration and scorer data are in the solution/verifier directories, not the agent image. The agent saves its answer to `/app/answer.txt`.
+```text
+datasets/planbench/
+├── planbench-blocksworld-task-1-plan-generation-1/  (example layout)
+│   ├── instruction.md
+│   ├── task.toml
+│   ├── environment/Dockerfile
+│   ├── solution/
+│   │   ├── answer.txt
+│   │   └── solve.sh
+│   └── tests/
+│       ├── domain.pddl
+│       ├── instance.pddl
+│       ├── score.py
+│       └── test.sh
+└── ...
+```
+
+The verifier reads the collected answer and the task-specific planning data.
 
 ## Run Evaluation / Harness
 
-Registry execution will be documented after publication. Before publication, use local generated tasks:
+Run the generated tasks locally:
 
 ```bash
 harbor run -p /path/to/tasks -a oracle
@@ -32,39 +54,70 @@ harbor run -p /path/to/tasks -a oracle
 
 The reference `run_planbench.yaml` defaults to oracle with four concurrent trials.
 
+For model evaluation, point `PARITY_TASKS` to the matched-image task copies and `CODEX_CONFIG` to the provider configuration used by the original runner. Use a separate job for each round.
+
+```bash
+harbor run -p "$PARITY_TASKS" -a codex -m openai/gpt-6-luna \
+  --ak version=0.118.0 --ak config="$CODEX_CONFIG" \
+  --ak reasoning_effort=low --ak web_search=disabled
+```
+
 ## Usage: Create Task Directories
 
-Clone the repaired source and pin the revision before generation:
+From the adapters checkout, generate the benchmark tasks with:
 
 ```bash
 git clone https://github.com/Yuxi-Cheng/LLMs-Planning.git /path/to/prepared-upstream
 git -C /path/to/prepared-upstream checkout 2fcb0c836cd66e5d006afed0bab9266e334c8851
 ```
 
-From `src/planbench/`:
-
 ```bash
+cd src/planbench
 uv sync
 uv run planbench --source-dir /path/to/prepared-upstream \
   --output-dir /path/to/tasks
 ```
 
-Use `--split parity` for the 1,563-task subset. `--limit`, `--task-ids` and `--overwrite` support task-level development. Use the repaired upstream checkout; verified optimal costs are bundled and checked against the input PDDL hashes. For changed PDDL, regenerate costs and pass `--optimal-costs`. The [upstream fork](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity) documents original-side preparation and scoring.
+Supported options include:
+
+- `--overwrite` — replace existing generated tasks
+- `--limit N` — generate a small sample
+- `--task-ids ...` — generate selected task IDs
+- `--source-dir PATH` — use a local upstream checkout
+- `--split parity` — generate the deterministic 1,563-task subset
 
 ## Comparison with Original Benchmark (Parity)
 
-Three rounds on a frozen selection of 1,563 tasks. The common paired cohort has 1,562 tasks (1,403 non-verification and 159 verification). All 9,377 scored trials and all attempts are archived. Run ranges overlap for accuracy and binary verification; they are disjoint for verification with type and with explanation. Codex CLI 0.118.0 used gpt-6-luna with low reasoning effort, web search disabled and a 1,800-second task timeout. [Three-round evidence and domain/category results](https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/355fbe28708d8fb4d3f1111393744c1f8c6a325f/adapters/planbench/parity/final).
+Both sides used Codex CLI 0.118.0 with low reasoning effort, web search disabled and a 1,800-second timeout. The original runner and Harbor received matching task prompts. Results are mean +/- sample SEM across three runs per side.
 
-Percentages below are mean ± sample SD across three rounds. The experiment JSON reports mean ± SEM and individual run scores.
+| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
+|-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
+| codex@0.118.0 | gpt-6-luna | accuracy (%) | 3 | 1403 tasks | 59.85% +/- 1.36% | 59.78% +/- 0.12% |
+| codex@0.118.0 | gpt-6-luna | binary (%) | 3 | 159 tasks | 74.00% +/- 1.64% | 77.99% +/- 1.31% |
+| codex@0.118.0 | gpt-6-luna | with_type (%) | 3 | 159 tasks | 66.88% +/- 1.17% | 71.49% +/- 1.37% |
+| codex@0.118.0 | gpt-6-luna | with_explanation (%) | 3 | 159 tasks | 59.12% +/- 0.36% | 62.89% +/- 1.31% |
 
-| Agent | Model | Metric | Runs | Tasks | Original (%) | Harbor (%) |
-|---|---|---|---|---:|---:|---:|
-| Codex CLI 0.118.0 | gpt-6-luna | accuracy | 3 per side | 1403 | 59.85 ± 2.35 | 59.78 ± 0.21 |
-| Codex CLI 0.118.0 | gpt-6-luna | binary | 3 per side | 159 | 74.00 ± 2.84 | 77.99 ± 2.27 |
-| Codex CLI 0.118.0 | gpt-6-luna | with_type | 3 per side | 159 | 66.88 ± 2.02 | 71.49 ± 2.38 |
-| Codex CLI 0.118.0 | gpt-6-luna | with_explanation | 3 per side | 159 | 59.12 ± 0.63 | 62.89 ± 2.27 |
+The frozen sample contained 1,563 tasks. The original runner timed out on Blocksworld partial-to-full instance 74 in round two. The table uses the 1,562 tasks with scored pairs in all three rounds. Verification metrics each cover the same 159 tasks. Repeat the Harbor invocation above and use a fresh original-side output directory for each round.
 
-Original-side input preparation and a single original-side run can be reproduced using the pinned fork above. Supply API credentials through the environment. Set `MATCHED_AGENT_IMAGE` to the recorded image digest used on both sides; the published experiment evidence will include its build recipe and digest.
+**Non-verification accuracy by task type**
+
+Each row pools the represented domains. Scores are mean accuracy ± SEM across three runs per side.
+
+| Task type | Tasks per run | Original | Harbor |
+|---|---:|---:|---:|
+| Plan generation | 228 | 52.92% ± 2.85% | 52.78% ± 0.15% |
+| Plan optimality | 170 | 42.94% ± 1.80% | 45.49% ± 1.74% |
+| Plan reuse | 149 | 71.36% ± 1.47% | 70.02% ± 1.36% |
+| Plan generalization | 112 | 68.45% ± 0.79% | 65.18% ± 0.89% |
+| Replanning | 149 | 72.48% ± 1.40% | 73.83% ± 0.77% |
+| Plan execution | 149 | 48.77% ± 2.93% | 50.56% ± 1.25% |
+| Goal shuffling | 149 | 60.63% ± 4.69% | 59.96% ± 1.47% |
+| Full to partial | 149 | 63.31% ± 2.13% | 59.51% ± 0.98% |
+| Partial to full | 148 | 65.99% ± 1.76% | 67.79% ± 0.23% |
+
+Original-side reproduction:
+
+The formal runs used frozen inputs from revision `71dc1e42687802c1dd1d76f02a6d12e76b47c6ac`. Set `MATCHED_AGENT_IMAGE` to the same local image used for the Harbor trials.
 
 ```bash
 cd /path/to/prepared-upstream
@@ -75,35 +128,27 @@ python harbor_parity/run_codex.py --inputs /tmp/planbench-inputs.json \
   --web-search disabled --answer-file answer.txt --timeout 1800
 ```
 
-Generate the Harbor subset with `uv run planbench --source-dir /path/to/prepared-upstream --split parity --output-dir /path/to/parity-tasks`. Use the same pinned image, Codex version, model, provider and timeout in the Harbor run configuration. Original answers are scored separately with the fork's `harbor_parity/score.py`; the fork documents its per-task arguments and optimal-cost inputs. The linked evidence includes the attempt index, saved answers and three-round summaries.
-
-The formal runs use frozen inputs from revision `71dc1e42687802c1dd1d76f02a6d12e76b47c6ac`. The reproduction revision above distinguishes invalid plans from VAL execution failures. Regrading the first round's 1,255 original-side planning trials with this change reproduced every recorded metric. The other 308 trials use execution or verification metrics.
-
 ## Notes & Caveats
 
-The checked-in source needs documented repairs before full-task adaptation:
+- Both parity runners use the same repaired upstream reference data and parsing code.
+- The full Harbor oracle run passed all 15,568 tasks with zero exceptions.
 
-- 49 valid-plan verification references are null; each associated plan was independently checked with VAL before restoring the valid-plan message.
-- Mystery state parsing drops a binary relation's second object and appends an underscore to zero-argument predicates.
-- Logistics state parsing does not invert readable object names or represent all reference facts. The repair retains exact full-state comparison and renders the previously blank type predicates explicitly.
-- Obfuscated plan parsing indexes a dictionary view and looks up a literal `action` key.
-- Twelve Logistics generalization prompt/reference records disagree with their checked-in PDDL. They are regenerated from that PDDL using upstream templates and example IDs, correcting numeric-object formatting that truncates multi-digit identifiers.
-
-All repairs must be shared by the original and Harbor sides. Local patch manifests and before/after hashes exist; the repaired source is published on the [Yuxi-Cheng parity branch](https://github.com/Yuxi-Cheng/LLMs-Planning/tree/planbench-harbor-parity). The original prompt set contains duplicate prompts across configuration variants; variants are retained rather than silently deduplicated. Valid zero-action plans are retained; a missing answer file always receives zero. As in the upstream parser, existing text that extracts no actions can pass a task whose goals already hold; this is recorded rather than overridden.
-
-Current checks establish plan validity for 12,499 planning references, matching optimal costs for all 1,692 optimality tasks, state-reference round trips for 1,485 tasks, and verification-reference scoring for 1,584 tasks. All 15,568 generated oracle/verifier script pairs passed in an isolated audit container, with unique task coverage and no failures. The 53 domain/task representatives also passed Harbor oracle with zero exceptions. The full Harbor oracle run subsequently passed all 15,568 unique tasks with zero exceptions. All applicable rewards were 1: accuracy for 13,984 tasks, and binary, with_type, and with_explanation for 1,584 verification tasks. The aggregate CLI display divides each metric by all tasks; per-metric coverage is reported here to avoid interpreting missing metrics as failures.
+- [Parity artifacts](https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/355fbe28708d8fb4d3f1111393744c1f8c6a325f/adapters/planbench/parity/final) and [oracle evidence](https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/9425b2b1ca3286cefebbf4e57a44f20ea2f7e8fe/adapters/planbench/oracle) (Yuxi-Cheng)
+- [Dataset PR #343](https://github.com/harbor-framework/harbor-datasets/pull/343)
 
 ## Installation / Prerequisites
 
-Python 3.13+, uv, Docker, and the external Harbor CLI are required. Each adapter is an independent uv project. The task image builds VAL and installs Tarski 0.8.2 and NumPy 1.26.4. Preparing optimal costs also requires Fast Downward, pinned to `1eef26b2cbf599a1894606aa898d9d49e1034cb9`.
+- Python 3.13+
+- `uv` and Git
+- Harbor CLI (`uv tool install harbor`)
+- Docker
+- Provider credentials for model parity runs
 
 ## Troubleshooting
 
-A null-reference error means the input checkout has not received the documented reference repairs. An absent optimal-cost entry means the verified cost summary does not cover the selected task. Do not replace either with a guessed answer or zero cost. Inspect `/logs/verifier/val.txt` for plan validation failures.
+- For null references, check that the input checkout includes the documented repairs. For missing optimal costs, check that the cost summary covers the selected task. Inspect `/logs/verifier/val.txt` for plan validation failures.
 
 ## Citation
-
-Karthik Valmeekam, Matthew Marquez, Alberto Olmo, Sarath Sreedharan, and Subbarao Kambhampati. *PlanBench: An Extensible Benchmark for Evaluating Large Language Models on Planning and Reasoning about Change.* NeurIPS 2023, volume 36, pages 38975–38987.
 
 ```bibtex
 @article{valmeekam2023planbench,
@@ -118,4 +163,8 @@ Karthik Valmeekam, Matthew Marquez, Alberto Olmo, Sarath Sreedharan, and Subbara
 
 ## Authors & Contributions
 
-Original benchmark: the PlanBench authors listed above. Harbor adaptation: Yuxi Cheng. Upstream bug fixes and regenerated records will be attributed and linked in the final submission.
+Yuxi Cheng developed the Harbor adapter.
+
+## Acknowledgement
+
+We thank the PlanBench authors for releasing the benchmark and evaluation code.
