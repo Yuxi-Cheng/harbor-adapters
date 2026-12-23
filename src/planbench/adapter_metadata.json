@@ -13,15 +13,15 @@
           "None"
         ],
         "adaptable": true,
-        "notes": "All checked-in plan-bench prompt records; documented upstream repairs required."
+        "notes": "All checked-in plan-bench prompt records with the documented source repairs."
       }
     ],
     "harbor_adapter": [
       {
         "split": "full",
         "adapted_benchmark_size": 15568,
-        "parity_benchmark_size": 1562,
-        "parity_sampling_rate": 0.10033401849948613,
+        "parity_benchmark_size": 1563,
+        "parity_sampling_rate": 0.10039825282631037,
         "registry_benchmark_size": 0,
         "added_agents": [
           "None"
@@ -33,7 +33,7 @@
           "codex@0.118.0+gpt-6-luna"
         ],
         "parity_costs": null,
-        "notes": "Three rounds on a frozen selection of 1,563 tasks. The common paired cohort has 1,562 tasks (1,403 non-verification and 159 verification). All 9,377 scored trials and all attempts are archived. Run ranges overlap for accuracy and binary verification; they are disjoint for verification with type and with explanation. https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/355fbe28708d8fb4d3f1111393744c1f8c6a325f/adapters/planbench/parity/final"
+        "notes": "The three-round parity subset covers 1,404 accuracy and 159 verification tasks. Its accuracy and binary ranges overlap. The with_type and with_explanation ranges are disjoint, so the three-round comparison remains marked unmatched. All verification ranges overlap in the six diagnostic rounds with balanced starts. Six further verification rounds sent explicit low effort. All three verification ranges overlap. Registry publication is pending. Cost is unknown. https://huggingface.co/datasets/Yuxi-Cheng/planbench-parity-evidence/tree/320e718cf4eccd14e668055f88ee1e9c582365b1/adapters/planbench"
       }
     ]
   }

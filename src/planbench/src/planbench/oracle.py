@@ -34,7 +34,7 @@ def render_state(reference: list[str], config: dict) -> str:
             objects = [config['encoded_objects'][obj[0]].format(*obj[1:].split('-')) for obj in objects]
         template = config['predicates'][predicate]
         if domain == 'logistics' and not template:
-            template = '{} is a ' + predicate
+            continue
         clauses.append(template.format(*objects))
     return ', '.join(clauses)
 
